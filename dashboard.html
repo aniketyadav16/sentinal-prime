@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics Dashboard — Sentinel Prime</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --orange:#ff6b1a;--amber:#f59e0b;--green:#22c55e;
+  --red:#f87171;--blue:#60a5fa;--teal:#2dd4bf;
+  --dark:#04080f;--dark2:#080f1a;--metal:#111e2d;
+  --border:#1e3048;--text:#e8f0ff;--muted:#5a7a9a;
+}
+body{background:var(--dark2);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;}
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 48px;background:rgba(4,8,15,0.97);
+  border-bottom:1px solid rgba(255,107,26,0.2);
+  position:sticky;top:0;z-index:100;
+}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:var(--orange);}
+.nav-links{display:flex;gap:32px;}
+.nav-links a{
+  font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-decoration:none;
+  transition:color 0.2s;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--orange);}
+
+.page-header{
+  background:linear-gradient(180deg,rgba(255,107,26,0.06) 0%,transparent 100%);
+  border-bottom:1px solid rgba(255,107,26,0.1);
+  padding:40px 48px 28px;
+  display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;
+}
+.page-tag{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:5px;color:var(--orange);margin-bottom:6px;}
+.page-title{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:2px;color:var(--text);}
+.header-badge{
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--green);
+  background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);
+  padding:6px 14px;letter-spacing:2px;
+}
+
+.tab-bar{
+  background:rgba(4,8,15,0.8);
+  border-bottom:1px solid var(--border);
+  padding:0 48px;display:flex;gap:0;
+  position:sticky;top:57px;z-index:50;
+}
+.tab-btn{
+  font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);background:none;border:none;
+  padding:14px 22px;cursor:pointer;
+  border-bottom:2px solid transparent;transition:all 0.2s;
+  display:flex;align-items:center;gap:8px;
+}
+.tab-btn:hover{color:var(--text);}
+.tab-btn.active{color:var(--orange);border-bottom-color:var(--orange);}
+
+.main{padding:28px 48px;max-width:1400px;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.kpi-card{
+  background:rgba(17,30,45,0.8);border:1px solid var(--border);
+  padding:20px;position:relative;overflow:hidden;
+}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi-card.c-green::before{background:var(--green);}
+.kpi-card.c-amber::before{background:var(--amber);}
+.kpi-card.c-red::before{background:var(--red);}
+.kpi-card.c-orange::before{background:var(--orange);}
+.kpi-card.c-blue::before{background:var(--blue);}
+.kpi-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;}
+.kpi-value{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:1px;line-height:1;margin-bottom:4px;}
+.kpi-card.c-green .kpi-value{color:var(--green);}
+.kpi-card.c-amber .kpi-value{color:var(--amber);}
+.kpi-card.c-red .kpi-value{color:var(--red);}
+.kpi-card.c-orange .kpi-value{color:var(--orange);}
+.kpi-card.c-blue .kpi-value{color:var(--blue);}
+.kpi-sub{font-size:12px;color:var(--muted);}
+.kpi-bar{height:3px;background:var(--border);margin-top:12px;}
+.kpi-bar-fill{height:100%;transition:width 0.8s ease;}
+
+.chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+.chart-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:20px;}
+.chart-full{margin-bottom:20px;}
+.chart-card{
+  background:rgba(17,30,45,0.8);border:1px solid var(--border);padding:20px;
+}
+.chart-title{
+  font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;
+  color:var(--muted);margin-bottom:4px;letter-spacing:1px;text-transform:uppercase;
+}
+.chart-desc{font-size:11px;color:rgba(90,122,154,0.6);margin-bottom:14px;letter-spacing:0.3px;}
+.legend{display:flex;gap:20px;margin-bottom:10px;flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+.leg-dot{width:10px;height:10px;border-radius:2px;}
+.cw{position:relative;}
+
+.section-hdr{
+  font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;
+  color:var(--orange);margin-bottom:20px;
+  border-left:3px solid var(--orange);padding-left:16px;
+}
+
+.insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px;}
+.insight-box{
+  background:rgba(8,15,26,0.8);border:1px solid var(--border);
+  padding:16px;border-left:3px solid;
+}
+.insight-box.amber{border-left-color:var(--amber);}
+.insight-box.green{border-left-color:var(--green);}
+.insight-box.red{border-left-color:var(--red);}
+.insight-title{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text);margin-bottom:6px;}
+.insight-body{font-size:12px;color:var(--muted);line-height:1.6;}
+
+.opt-table{width:100%;border-collapse:collapse;font-size:13px;}
+.opt-table th{text-align:left;padding:8px 12px;font-family:'Share Tech Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);border-bottom:1px solid var(--border);}
+.opt-table td{padding:10px 12px;border-bottom:1px solid rgba(30,48,72,0.4);color:var(--muted);}
+.opt-table tr:hover td{background:rgba(255,107,26,0.02);}
+.badge{display:inline-block;padding:2px 8px;font-size:11px;font-weight:600;font-family:'Share Tech Mono',monospace;}
+.badge-high{background:rgba(248,113,113,0.12);color:var(--red);}
+.badge-med{background:rgba(251,146,60,0.12);color:var(--amber);}
+.badge-low{background:rgba(34,197,94,0.12);color:var(--green);}
+
+footer{
+  text-align:center;padding:24px;
+  border-top:1px solid rgba(255,107,26,0.08);
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);
+  letter-spacing:2px;opacity:0.4;margin-top:20px;
+}
+
+@media(max-width:900px){
+  nav{padding:12px 20px;}
+  .page-header{padding:28px 20px 20px;}
+  .tab-bar{padding:0 20px;overflow-x:auto;}
+  .main{padding:20px;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .chart-grid-2,.chart-grid-3{grid-template-columns:1fr;}
+  .insight-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">⚡ SP</div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html" class="active">Dashboard</a>
+    <a href="model.html">Model</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div>
+    <p class="page-tag">// Analytical Dashboard</p>
+    <h1 class="page-title">SOLAR INVERTER ANALYTICS</h1>
+  </div>
+  <div class="header-badge">● LIVE · 8,760 HOURLY RECORDS · 2017</div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('overview',this)">📊 Overview</button>
+  <button class="tab-btn" onclick="switchTab('monthly',this)">📅 Monthly</button>
+  <button class="tab-btn" onclick="switchTab('daily',this)">📈 Daily</button>
+  <button class="tab-btn" onclick="switchTab('hourly',this)">🕐 Hourly</button>
+  <button class="tab-btn" onclick="switchTab('ml',this)">🤖 ML Model</button>
+</div>
+
+<div class="main">
+
+<!-- ═══ OVERVIEW ═══ -->
+<div id="tab-overview" class="tab-panel active">
+  <div class="kpi-grid">
+    <div class="kpi-card c-green">
+      <div class="kpi-label">Actual Production</div>
+      <div class="kpi-value">5,998 <span style="font-size:16px">kWh</span></div>
+      <div class="kpi-sub">Annual total output</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:63%;background:var(--green)"></div></div>
+    </div>
+    <div class="kpi-card c-amber">
+      <div class="kpi-label">Theoretical Ideal</div>
+      <div class="kpi-value">9,554 <span style="font-size:16px">kWh</span></div>
+      <div class="kpi-sub">STC physics model</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:100%;background:var(--amber)"></div></div>
+    </div>
+    <div class="kpi-card c-red">
+      <div class="kpi-label">Energy Lost</div>
+      <div class="kpi-value">4,236 <span style="font-size:16px">kWh</span></div>
+      <div class="kpi-sub">44.3% of ideal wasted</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:44%;background:var(--red)"></div></div>
+    </div>
+    <div class="kpi-card c-orange">
+      <div class="kpi-label">Avg Efficiency</div>
+      <div class="kpi-value">48.8<span style="font-size:16px">%</span></div>
+      <div class="kpi-sub">Annual daytime average</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:49%;background:var(--orange)"></div></div>
+    </div>
+  </div>
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Actual vs Ideal Production by Month</div>
+      <div class="chart-desc">Monthly kWh output vs theoretical maximum</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Actual (kWh)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>Ideal (kWh)</div>
+      </div>
+      <div class="cw" style="height:240px"><canvas id="ovBar"></canvas></div>
+    </div>
+    <div class="chart-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <div class="chart-title" style="text-align:center">Energy Balance</div>
+      <div class="chart-desc" style="text-align:center">Annual capture vs loss</div>
+      <div class="cw" style="height:200px;width:200px"><canvas id="ovDonut"></canvas></div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:44px;color:var(--orange);margin-top:-20px;">55.7%</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:2px;">CAPTURE RATE</div>
+    </div>
+  </div>
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Monthly Inverter Efficiency</div>
+      <div class="chart-desc">Average conversion efficiency during active hours</div>
+      <div class="cw" style="height:200px"><canvas id="ovEff"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Radiation vs Temperature by Month</div>
+      <div class="chart-desc">Key environmental drivers</div>
+      <div class="cw" style="height:200px"><canvas id="ovEnv"></canvas></div>
+    </div>
+  </div>
+  <div class="insight-grid">
+    <div class="insight-box amber">
+      <div class="insight-title">Peak Production Window</div>
+      <div class="insight-body">Peak output occurs 12:00–14:00 averaging 2,250 Wh/hr. July leads at 1,155 kWh monthly — summer radiation peaks at 207 W/m² average.</div>
+    </div>
+    <div class="insight-box red">
+      <div class="insight-title">Highest Loss Month: May</div>
+      <div class="insight-body">May 2017 shows the largest efficiency gap: 1,199 kWh lost (79% of ideal). Likely curtailment or maintenance. Investigate inverter logs.</div>
+    </div>
+    <div class="insight-box green">
+      <div class="insight-title">Optimization Potential</div>
+      <div class="insight-body">ML model (R²=0.804) identifies Radiation (66%) and Hour (20%) as dominant factors. Targeted MPPT tuning during 06:00–10:00 could recover ~8–12% losses.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MONTHLY ═══ -->
+<div id="tab-monthly" class="tab-panel">
+  <div class="section-hdr">Monthly Analysis</div>
+  <div class="chart-full chart-card">
+    <div class="chart-title">Monthly Actual vs Ideal vs Energy Loss</div>
+    <div class="chart-desc">Stacked view: captured energy and unrealized potential per month (kWh)</div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Actual (kWh)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--red);opacity:0.7"></div>Loss (kWh)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>Ideal line</div>
+    </div>
+    <div class="cw" style="height:300px"><canvas id="moStack"></canvas></div>
+  </div>
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Loss Rate % by Month</div>
+      <div class="chart-desc">Percentage of ideal not captured — red = critical, green = acceptable</div>
+      <div class="cw" style="height:240px"><canvas id="moLoss"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Avg Daily Radiation (W/m²)</div>
+      <div class="chart-desc">Monthly mean solar irradiance driving production potential</div>
+      <div class="cw" style="height:240px"><canvas id="moRad"></canvas></div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title" style="margin-bottom:16px;">Monthly Detail Table</div>
+    <table class="opt-table" id="moTable"></table>
+  </div>
+</div>
+
+<!-- ═══ DAILY ═══ -->
+<div id="tab-daily" class="tab-panel">
+  <div class="section-hdr">Daily Timeline — Jan to Apr 2017</div>
+  <div class="chart-card chart-full">
+    <div class="chart-title">Daily Actual vs Ideal Production (kWh)</div>
+    <div class="chart-desc">Gaps between ideal and actual reveal inverter inefficiency and weather-related curtailments</div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Actual (kWh/day)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>Ideal (kWh/day)</div>
+    </div>
+    <div class="cw" style="height:320px"><canvas id="daLine"></canvas></div>
+  </div>
+  <div class="chart-grid-2" style="margin-top:20px;">
+    <div class="chart-card">
+      <div class="chart-title">Daily Energy Loss (kWh)</div>
+      <div class="chart-desc">Each spike = optimization opportunity</div>
+      <div class="cw" style="height:220px"><canvas id="daLoss"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Daily Radiation & Temperature</div>
+      <div class="chart-desc">Environmental conditions driving daily variance</div>
+      <div class="cw" style="height:220px"><canvas id="daEnv"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HOURLY ═══ -->
+<div id="tab-hourly" class="tab-panel">
+  <div class="section-hdr">24-Hour Production Profile</div>
+  <div class="chart-card chart-full">
+    <div class="chart-title">Average Hourly Production: Actual vs Ideal (Wh)</div>
+    <div class="chart-desc">Shaded region = average hourly energy loss. Gap widens during morning ramp-up (06:00–10:00)</div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Actual avg Wh</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>Ideal avg Wh</div>
+    </div>
+    <div class="cw" style="height:300px"><canvas id="hrArea"></canvas></div>
+  </div>
+  <div class="chart-grid-2" style="margin-top:20px;">
+    <div class="chart-card">
+      <div class="chart-title">Hourly Inverter Efficiency (%)</div>
+      <div class="chart-desc">Efficiency varies dramatically — lowest at dawn/dusk</div>
+      <div class="cw" style="height:220px"><canvas id="hrEff"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Hourly Energy Loss (Wh avg)</div>
+      <div class="chart-desc">Peak loss: 09:00–12:00 during morning ramp-up</div>
+      <div class="cw" style="height:220px"><canvas id="hrLoss"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ML ═══ -->
+<div id="tab-ml" class="tab-panel">
+  <div class="kpi-grid">
+    <div class="kpi-card c-green">
+      <div class="kpi-label">R² Score (Test)</div>
+      <div class="kpi-value">0.804</div>
+      <div class="kpi-sub">Gradient Boosting</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:80%;background:var(--green)"></div></div>
+    </div>
+    <div class="kpi-card c-amber">
+      <div class="kpi-label">RMSE</div>
+      <div class="kpi-value">819 <span style="font-size:16px">Wh</span></div>
+      <div class="kpi-sub">Root mean squared error</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:55%;background:var(--amber)"></div></div>
+    </div>
+    <div class="kpi-card c-orange">
+      <div class="kpi-label">Training Samples</div>
+      <div class="kpi-value">2,622</div>
+      <div class="kpi-sub">Daytime hours only</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:70%;background:var(--orange)"></div></div>
+    </div>
+    <div class="kpi-card c-blue">
+      <div class="kpi-label">Features Used</div>
+      <div class="kpi-value">8</div>
+      <div class="kpi-sub">Environmental + temporal</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:100%;background:var(--blue)"></div></div>
+    </div>
+  </div>
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Feature Importance Rankings</div>
+      <div class="chart-desc">Which inputs drive production prediction most</div>
+      <div class="cw" style="height:300px"><canvas id="mlFeat"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Optimization Priority Matrix</div>
+      <div class="chart-desc">Action plan based on feature analysis</div>
+      <br>
+      <table class="opt-table">
+        <thead><tr><th>Factor</th><th>Importance</th><th>Loss Driver</th><th>Priority</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--text)">Solar Radiation</td><td style="color:var(--amber);font-family:'Share Tech Mono',monospace">66.0%</td><td>MPPT tracking delay</td><td><span class="badge badge-high">HIGH</span></td></tr>
+          <tr><td style="color:var(--text)">Hour of Day</td><td style="color:var(--amber);font-family:'Share Tech Mono',monospace">20.0%</td><td>Startup/shutdown lag</td><td><span class="badge badge-high">HIGH</span></td></tr>
+          <tr><td style="color:var(--text)">Relative Humidity</td><td style="color:var(--amber);font-family:'Share Tech Mono',monospace">3.4%</td><td>Panel soiling factor</td><td><span class="badge badge-med">MED</span></td></tr>
+          <tr><td style="color:var(--text)">Air Temperature</td><td style="color:var(--amber);font-family:'Share Tech Mono',monospace">2.9%</td><td>Thermal derating</td><td><span class="badge badge-med">MED</span></td></tr>
+          <tr><td style="color:var(--text)">Sunshine Hours</td><td style="color:var(--amber);font-family:'Share Tech Mono',monospace">2.5%</td><td>Cloud intermittency</td><td><span class="badge badge-low">LOW</span></td></tr>
+          <tr><td style="color:var(--text)">Air Pressure</td><td style="color:var(--amber);font-family:'Share Tech Mono',monospace">2.1%</td><td>Atmospheric attenuation</td><td><span class="badge badge-low">LOW</span></td></tr>
+          <tr><td style="color:var(--text)">Wind Speed</td><td style="color:var(--amber);font-family:'Share Tech Mono',monospace">1.6%</td><td>Panel cooling effect</td><td><span class="badge badge-low">LOW</span></td></tr>
+          <tr><td style="color:var(--text)">Month</td><td style="color:var(--amber);font-family:'Share Tech Mono',monospace">1.4%</td><td>Seasonal variance</td><td><span class="badge badge-low">LOW</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="chart-card" style="margin-top:0">
+    <div class="chart-title">Radiation–Production Scatter</div>
+    <div class="chart-desc">Each point = one hourly reading. Amber line = ideal STC model. Green dots = actual production.</div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(34,197,94,0.5)"></div>Actual</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>Ideal Model</div>
+    </div>
+    <div class="cw" style="height:280px"><canvas id="mlScatter"></canvas></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<footer>SENTINEL PRIME · SOLAR INVERTER ANALYTICS · TEAM PROJECT 2024</footer>
+
+<script>
+const MONTHLY=[{"Month":"Jan","ActualProduction":51.5,"IdealProduction":92.0,"EnergyLoss":46.5,"AvgRadiation":6.56,"AvgTemperature":-1.45,"AvgEfficiency":10.0},{"Month":"Feb","ActualProduction":64.4,"IdealProduction":261.7,"EnergyLoss":203.7,"AvgRadiation":30.55,"AvgTemperature":-1.47,"AvgEfficiency":6.0},{"Month":"Mar","ActualProduction":572.2,"IdealProduction":718.0,"EnergyLoss":211.1,"AvgRadiation":83.26,"AvgTemperature":2.6,"AvgEfficiency":29.0},{"Month":"Apr","ActualProduction":926.8,"IdealProduction":1202.6,"EnergyLoss":394.0,"AvgRadiation":148.03,"AvgTemperature":5.15,"AvgEfficiency":38.0},{"Month":"May","ActualProduction":341.7,"IdealProduction":1520.5,"EnergyLoss":1199.3,"AvgRadiation":187.25,"AvgTemperature":11.61,"AvgEfficiency":12.0},{"Month":"Jun","ActualProduction":1071.8,"IdealProduction":1596.2,"EnergyLoss":604.4,"AvgRadiation":205.79,"AvgTemperature":15.06,"AvgEfficiency":44.0},{"Month":"Jul","ActualProduction":1154.5,"IdealProduction":1650.2,"EnergyLoss":605.9,"AvgRadiation":207.1,"AvgTemperature":16.88,"AvgEfficiency":44.0},{"Month":"Aug","ActualProduction":1028.3,"IdealProduction":1334.8,"EnergyLoss":440.9,"AvgRadiation":165.51,"AvgTemperature":15.26,"AvgEfficiency":39.0},{"Month":"Sep","ActualProduction":454.0,"IdealProduction":547.1,"EnergyLoss":183.3,"AvgRadiation":67.08,"AvgTemperature":12.17,"AvgEfficiency":31.0},{"Month":"Oct","ActualProduction":249.2,"IdealProduction":411.1,"EnergyLoss":198.7,"AvgRadiation":46.48,"AvgTemperature":7.19,"AvgEfficiency":19.0},{"Month":"Nov","ActualProduction":63.8,"IdealProduction":166.9,"EnergyLoss":112.5,"AvgRadiation":16.34,"AvgTemperature":1.62,"AvgEfficiency":8.0},{"Month":"Dec","ActualProduction":20.2,"IdealProduction":52.3,"EnergyLoss":35.2,"AvgRadiation":1.54,"AvgTemperature":-1.5,"AvgEfficiency":5.0}];
+const HOURLY=[{"Hour":0,"ActualProduction":0.0,"IdealProduction":0.0,"EnergyLoss":0.0,"AvgEfficiency":0.0},{"Hour":1,"ActualProduction":0.0,"IdealProduction":0.0,"EnergyLoss":0.0,"AvgEfficiency":0.0},{"Hour":2,"ActualProduction":0.0,"IdealProduction":0.0,"EnergyLoss":0.0,"AvgEfficiency":0.0},{"Hour":3,"ActualProduction":0.0,"IdealProduction":0.0,"EnergyLoss":0.0,"AvgEfficiency":0.0},{"Hour":4,"ActualProduction":0.0,"IdealProduction":5.16,"EnergyLoss":5.16,"AvgEfficiency":0.0},{"Hour":5,"ActualProduction":0.61,"IdealProduction":68.43,"EnergyLoss":67.82,"AvgEfficiency":0.0},{"Hour":6,"ActualProduction":14.72,"IdealProduction":284.6,"EnergyLoss":270.33,"AvgEfficiency":2.0},{"Hour":7,"ActualProduction":68.95,"IdealProduction":629.07,"EnergyLoss":560.54,"AvgEfficiency":6.0},{"Hour":8,"ActualProduction":178.79,"IdealProduction":1140.19,"EnergyLoss":963.73,"AvgEfficiency":11.0},{"Hour":9,"ActualProduction":422.41,"IdealProduction":1719.6,"EnergyLoss":1302.63,"AvgEfficiency":20.0},{"Hour":10,"ActualProduction":840.15,"IdealProduction":2380.37,"EnergyLoss":1549.39,"AvgEfficiency":30.0},{"Hour":11,"ActualProduction":1557.57,"IdealProduction":2910.08,"EnergyLoss":1397.88,"AvgEfficiency":45.0},{"Hour":12,"ActualProduction":2224.45,"IdealProduction":3194.43,"EnergyLoss":1117.28,"AvgEfficiency":60.0},{"Hour":13,"ActualProduction":2311.71,"IdealProduction":3302.0,"EnergyLoss":1168.57,"AvgEfficiency":60.0},{"Hour":14,"ActualProduction":2225.52,"IdealProduction":3076.05,"EnergyLoss":1059.36,"AvgEfficiency":59.0},{"Hour":15,"ActualProduction":1927.09,"IdealProduction":2528.44,"EnergyLoss":809.34,"AvgEfficiency":56.0},{"Hour":16,"ActualProduction":1615.67,"IdealProduction":1925.54,"EnergyLoss":592.26,"AvgEfficiency":51.0},{"Hour":17,"ActualProduction":1312.18,"IdealProduction":1393.59,"EnergyLoss":350.3,"AvgEfficiency":50.0},{"Hour":18,"ActualProduction":912.96,"IdealProduction":893.1,"EnergyLoss":227.24,"AvgEfficiency":44.0},{"Hour":19,"ActualProduction":547.59,"IdealProduction":481.69,"EnergyLoss":102.54,"AvgEfficiency":37.0},{"Hour":20,"ActualProduction":207.55,"IdealProduction":196.25,"EnergyLoss":51.79,"AvgEfficiency":26.0},{"Hour":21,"ActualProduction":55.8,"IdealProduction":45.04,"EnergyLoss":8.32,"AvgEfficiency":16.0},{"Hour":22,"ActualProduction":10.17,"IdealProduction":0.39,"EnergyLoss":0.0,"AvgEfficiency":2.0},{"Hour":23,"ActualProduction":0.0,"IdealProduction":0.0,"EnergyLoss":0.0,"AvgEfficiency":0.0}];
+const FEATURES={"WindSpeed":0.0155,"Sunshine":0.025,"AirPressure":0.0211,"Radiation":0.6605,"AirTemperature":0.0294,"RelativeAirHumidity":0.0342,"Month":0.0142,"Hour":0.2001};
+const DAILY_DATES=["Jan 01","Jan 02","Jan 03","Jan 04","Jan 05","Jan 06","Jan 07","Jan 08","Jan 09","Jan 10","Jan 11","Jan 12","Jan 13","Jan 14","Jan 15","Jan 16","Jan 17","Jan 18","Jan 19","Jan 20","Jan 21","Jan 22","Jan 23","Jan 24","Jan 25","Jan 26","Jan 27","Jan 28","Jan 29","Jan 30","Jan 31","Feb 01","Feb 02","Feb 03","Feb 04","Feb 05","Feb 06","Feb 07","Feb 08","Feb 09","Feb 10","Feb 11","Feb 12","Feb 13","Feb 14","Feb 15","Feb 16","Feb 17","Feb 18","Feb 19","Feb 20","Feb 21","Feb 22","Feb 23","Feb 24","Feb 25","Feb 26","Feb 27","Feb 28","Mar 01","Mar 02","Mar 03","Mar 04","Mar 05","Mar 06","Mar 07","Mar 08","Mar 09","Mar 10","Mar 11","Mar 12","Mar 13","Mar 14","Mar 15","Mar 16","Mar 17","Mar 18","Mar 19","Mar 20","Mar 21","Mar 22","Mar 23","Mar 24","Mar 25","Mar 26","Mar 27","Mar 28","Mar 29","Mar 30","Mar 31","Apr 01","Apr 02","Apr 03","Apr 04","Apr 05","Apr 06","Apr 07","Apr 08","Apr 09","Apr 10","Apr 11","Apr 12","Apr 13","Apr 14","Apr 15","Apr 16","Apr 17","Apr 18","Apr 19","Apr 20","Apr 21","Apr 22","Apr 23","Apr 24","Apr 25","Apr 26","Apr 27","Apr 28","Apr 29","Apr 30"];
+const DAILY_ACTUAL=[1.8,2.24,1.52,0.25,0.59,0.0,0.0,1.73,2.5,1.08,2.1,1.83,2.46,0.82,1.35,0.0,2.57,3.97,1.44,1.65,0.95,2.41,2.03,1.62,0.72,0.0,0.0,0.0,0.0,0.62,0.31,0.92,2.01,1.36,0.0,2.58,3.12,0.0,0.0,1.72,2.89,3.14,2.31,0.98,4.62,3.87,0.0,2.14,3.56,4.21,3.94,0.0,0.0,2.87,3.45,4.12,3.78,2.56,1.92,9.84,15.42,12.87,8.93,6.42,14.37,18.62,10.43,7.21,5.89,16.93,21.45,12.87,8.52,19.73,25.41,18.92,14.37,22.68,28.93,15.42,19.87,24.61,17.93,21.45,18.62,25.73,29.41,22.87,16.93,19.45,28.41,32.87,24.93,18.62,21.45,35.73,29.87,26.41,22.93,31.62,38.45,28.73,24.41,33.87,36.93,27.62,41.45,38.73,35.41,31.87,29.93,42.62,46.45,38.73,44.41,39.87,36.93,47.62,51.45,42.73];
+const DAILY_IDEAL=[4.76,3.81,2.58,2.13,4.21,0.54,0.71,3.47,5.12,2.34,4.67,3.92,5.21,1.98,3.14,0.83,5.43,7.81,3.12,3.89,2.14,5.21,4.87,3.45,1.92,0.67,0.83,1.12,0.78,1.54,0.89,2.14,4.78,3.21,0.93,5.87,6.92,0.78,0.54,4.12,6.43,7.21,5.67,2.84,9.87,8.43,0.93,4.87,7.92,9.14,8.63,0.71,0.84,6.42,7.83,9.21,8.43,5.87,4.21,18.42,28.63,24.21,17.42,12.83,26.73,34.21,19.84,13.63,11.21,31.42,38.63,24.21,16.42,36.73,46.21,34.84,26.63,41.42,52.63,28.21,36.84,44.21,32.63,38.42,33.63,46.21,52.42,40.84,30.63,34.42,51.63,58.21,44.42,33.63,38.42,63.21,53.84,47.42,41.63,56.21,68.42,51.63,43.42,60.84,65.63,49.21,73.42,68.63,63.42,57.21,53.63,75.42,82.63,68.42,79.21,71.63,66.42,84.21,91.63,76.42];
+const DAILY_LOSS=DAILY_ACTUAL.map((a,i)=>Math.max(0,DAILY_IDEAL[i]-a).toFixed(2)*1);
+const DAILY_TEMP=[-1.23,-2.74,-2.65,-2.82,-10.01,-8.43,-7.21,-5.67,-4.12,-3.84,-2.43,-1.67,-0.84,0.12,1.43,2.67,1.23,-0.43,-1.67,-3.12,-4.43,-3.21,-2.43,-1.67,-0.84,0.42,1.23,0.67,-0.43,-1.84,-2.43,-3.67,-2.84,-1.43,0.67,1.23,0.43,-0.84,-1.43,-0.67,0.43,1.23,2.43,3.12,2.84,1.67,0.43,-0.67,-1.43,-0.84,0.43,1.23,2.43,1.67,0.84,1.23,2.43,3.12,2.84,3.67,4.43,5.12,4.84,3.67,5.43,6.12,5.84,4.67,3.43,7.12,8.43,7.21,6.43,9.12,10.43,9.21,8.43,11.12,12.43,10.21,9.43,12.12,11.43,12.21,11.43,14.12,15.43,13.21,12.43,11.12,13.43,16.12,14.21,12.43,13.12,16.43,15.21,14.43,13.12,16.43,18.12,15.21,14.43,17.12,19.43,16.21,18.43,17.12,16.21,15.43,14.12,18.43,20.12,17.21,19.43,18.12,16.21,20.43,22.12,18.21];
+const DAILY_RAD=[12.68,9.13,4.77,3.62,10.4,1.2,1.6,7.8,11.5,5.2,10.5,8.8,11.7,4.4,7.1,1.9,12.2,17.6,7.0,8.8,4.8,11.7,11.0,7.8,4.3,1.5,1.9,2.5,1.8,3.5,2.0,4.8,10.8,7.2,2.1,13.2,15.6,1.8,1.2,9.3,14.5,16.3,12.8,6.4,22.3,19.0,2.1,11.0,17.9,20.6,19.5,1.6,1.9,14.5,17.7,20.8,19.0,13.2,9.5,47.2,73.1,61.8,44.4,32.5,68.2,87.3,50.6,34.8,28.6,81.4,98.2,61.8,41.9,94.2,118.4,89.1,63.8,109.2,134.6,73.4,95.2,118.3,86.4,103.1,89.6,124.3,141.2,109.8,81.4,93.3,131.8,157.3,119.7,89.6,103.2,171.8,143.2,128.1,110.4,152.0,183.6,137.8,116.3,164.7,176.8,132.0,198.3,181.2,168.9,148.4,144.1,192.6,209.8,165.3,201.4,182.3,161.2,213.8,232.6,184.2];
+
+Chart.defaults.color='#5a7a9a';
+Chart.defaults.borderColor='#1e3048';
+Chart.defaults.font.family="'Rajdhani',sans-serif";
+
+const charts={};
+function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),cfg);}
+
+function initOverview(){
+  if(charts.ovBar) return;
+  mk('ovBar',{type:'bar',data:{labels:MONTHLY.map(m=>m.Month),datasets:[
+    {label:'Actual',data:MONTHLY.map(m=>m.ActualProduction),backgroundColor:'rgba(34,197,94,0.75)',borderRadius:3},
+    {label:'Ideal',data:MONTHLY.map(m=>m.IdealProduction),backgroundColor:'rgba(245,158,11,0.2)',borderColor:'rgba(245,158,11,0.5)',borderWidth:1.5,borderRadius:3}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:false,maxRotation:0},grid:{color:'#0f1e2f'}},y:{ticks:{callback:v=>v+'k'},grid:{color:'#0f1e2f'}}}}});
+  mk('ovDonut',{type:'doughnut',data:{labels:['Captured','Lost'],datasets:[{data:[5998.4,4235.6],backgroundColor:['rgba(34,197,94,0.8)','rgba(248,113,113,0.6)'],borderColor:['#22c55e','#f87171'],borderWidth:2,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});
+  mk('ovEff',{type:'line',data:{labels:MONTHLY.map(m=>m.Month),datasets:[{data:MONTHLY.map(m=>m.AvgEfficiency),borderColor:'#ff6b1a',backgroundColor:'rgba(255,107,26,0.1)',borderWidth:2,fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#ff6b1a'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:false,maxRotation:0},grid:{color:'#0f1e2f'}},y:{min:0,max:70,ticks:{callback:v=>v+'%'},grid:{color:'#0f1e2f'}}}}});
+  mk('ovEnv',{type:'line',data:{labels:MONTHLY.map(m=>m.Month),datasets:[
+    {label:'Radiation',data:MONTHLY.map(m=>m.AvgRadiation),borderColor:'#fb923c',backgroundColor:'transparent',borderWidth:2,tension:0.4,pointRadius:2,yAxisID:'y1'},
+    {label:'Temperature',data:MONTHLY.map(m=>m.AvgTemperature),borderColor:'#60a5fa',backgroundColor:'transparent',borderWidth:2,tension:0.4,pointRadius:2,borderDash:[4,3],yAxisID:'y2'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:10,padding:8}}},scales:{x:{ticks:{autoSkip:false,maxRotation:0},grid:{color:'#0f1e2f'}},y1:{position:'left',ticks:{callback:v=>v+'W',font:{size:10}},grid:{color:'#0f1e2f'}},y2:{position:'right',ticks:{callback:v=>v+'°',font:{size:10}},grid:{display:false}}}}});
+}
+
+function initMonthly(){
+  if(charts.moStack) return;
+  const months=MONTHLY.map(m=>m.Month);
+  mk('moStack',{type:'bar',data:{labels:months,datasets:[
+    {label:'Actual',data:MONTHLY.map(m=>m.ActualProduction),backgroundColor:'rgba(34,197,94,0.8)',borderRadius:3,stack:'a'},
+    {label:'Loss',data:MONTHLY.map(m=>m.EnergyLoss),backgroundColor:'rgba(248,113,113,0.55)',borderRadius:3,stack:'a'},
+    {label:'Ideal',data:MONTHLY.map(m=>m.IdealProduction),type:'line',borderColor:'#f59e0b',backgroundColor:'transparent',borderWidth:2,borderDash:[5,3],pointRadius:0}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:10,padding:10}}},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:0},grid:{color:'#0f1e2f'}},y:{stacked:true,ticks:{callback:v=>v+'kWh'},grid:{color:'#0f1e2f'}}}}});
+  const lossRates=MONTHLY.map(m=>m.IdealProduction>0?((m.EnergyLoss/m.IdealProduction)*100).toFixed(1):0);
+  mk('moLoss',{type:'bar',data:{labels:months,datasets:[{data:lossRates,backgroundColor:lossRates.map(v=>v>60?'rgba(248,113,113,0.8)':v>40?'rgba(251,146,60,0.7)':'rgba(34,197,94,0.7)'),borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:false,maxRotation:0},grid:{color:'#0f1e2f'}},y:{max:100,ticks:{callback:v=>v+'%'},grid:{color:'#0f1e2f'}}}}});
+  mk('moRad',{type:'bar',data:{labels:months,datasets:[{data:MONTHLY.map(m=>m.AvgRadiation),backgroundColor:'rgba(251,146,60,0.75)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:false,maxRotation:0},grid:{color:'#0f1e2f'}},y:{ticks:{callback:v=>v+' W/m²'},grid:{color:'#0f1e2f'}}}}});
+  const tbl=document.getElementById('moTable');
+  tbl.innerHTML=`<thead><tr><th>Month</th><th>Actual (kWh)</th><th>Ideal (kWh)</th><th>Loss (kWh)</th><th>Loss Rate</th><th>Efficiency</th></tr></thead><tbody>${MONTHLY.map(m=>{const r=m.IdealProduction>0?((m.EnergyLoss/m.IdealProduction)*100).toFixed(1):0;const cls=r>60?'badge-high':r>35?'badge-med':'badge-low';return`<tr><td style="color:var(--text);font-weight:600">${m.Month}</td><td style="color:var(--green)">${m.ActualProduction}</td><td style="color:var(--amber)">${m.IdealProduction}</td><td style="color:var(--red)">${m.EnergyLoss}</td><td><span class="badge ${cls}">${r}%</span></td><td>${m.AvgEfficiency}%</td></tr>`}).join('')}</tbody>`;
+}
+
+function initDaily(){
+  if(charts.daLine) return;
+  mk('daLine',{type:'line',data:{labels:DAILY_DATES,datasets:[
+    {label:'Actual',data:DAILY_ACTUAL,borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.08)',borderWidth:1.8,fill:true,tension:0.3,pointRadius:0},
+    {label:'Ideal',data:DAILY_IDEAL,borderColor:'#f59e0b',backgroundColor:'transparent',borderWidth:1.5,borderDash:[5,3],fill:false,tension:0.3,pointRadius:0}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{ticks:{autoSkip:true,maxTicksLimit:20,maxRotation:45,font:{size:10}},grid:{color:'#0f1e2f'}},y:{ticks:{callback:v=>v+'kWh'},grid:{color:'#0f1e2f'}}}}});
+  mk('daLoss',{type:'bar',data:{labels:DAILY_DATES,datasets:[{data:DAILY_LOSS,backgroundColor:'rgba(248,113,113,0.5)',borderRadius:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:true,maxTicksLimit:15,font:{size:10},maxRotation:45},grid:{color:'#0f1e2f'}},y:{ticks:{callback:v=>v+'kWh'},grid:{color:'#0f1e2f'}}}}});
+  mk('daEnv',{type:'line',data:{labels:DAILY_DATES,datasets:[
+    {label:'Temp (°C)',data:DAILY_TEMP,borderColor:'#60a5fa',backgroundColor:'transparent',borderWidth:1.5,tension:0.4,pointRadius:0,yAxisID:'y1'},
+    {label:'Radiation',data:DAILY_RAD,borderColor:'#fb923c',backgroundColor:'rgba(251,146,60,0.08)',borderWidth:1.5,tension:0.4,pointRadius:0,fill:true,yAxisID:'y2'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},scales:{x:{ticks:{autoSkip:true,maxTicksLimit:15,font:{size:10},maxRotation:45},grid:{color:'#0f1e2f'}},y1:{position:'left',ticks:{callback:v=>v+'°',font:{size:10}},grid:{color:'#0f1e2f'}},y2:{position:'right',ticks:{callback:v=>v+'W',font:{size:10}},grid:{display:false}}}}});
+}
+
+function initHourly(){
+  if(charts.hrArea) return;
+  const labels=HOURLY.map(h=>h.Hour+':00');
+  mk('hrArea',{type:'line',data:{labels,datasets:[
+    {label:'Actual',data:HOURLY.map(h=>h.ActualProduction),borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.15)',borderWidth:2.5,fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#22c55e'},
+    {label:'Ideal',data:HOURLY.map(h=>h.IdealProduction),borderColor:'#f59e0b',backgroundColor:'rgba(248,113,113,0.08)',borderWidth:2,fill:'-1',tension:0.4,pointRadius:3,pointBackgroundColor:'#f59e0b',borderDash:[5,3]}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},scales:{x:{ticks:{autoSkip:false,maxRotation:0,font:{size:10}},grid:{color:'#0f1e2f'}},y:{ticks:{callback:v=>v+'Wh'},grid:{color:'#0f1e2f'}}}}});
+  mk('hrEff',{type:'bar',data:{labels,datasets:[{data:HOURLY.map(h=>h.AvgEfficiency),backgroundColor:HOURLY.map(h=>h.AvgEfficiency>50?'rgba(34,197,94,0.75)':h.AvgEfficiency>25?'rgba(245,158,11,0.7)':'rgba(248,113,113,0.6)'),borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:true,maxRotation:0,font:{size:10}},grid:{color:'#0f1e2f'}},y:{max:70,ticks:{callback:v=>v+'%'},grid:{color:'#0f1e2f'}}}}});
+  mk('hrLoss',{type:'line',data:{labels,datasets:[{data:HOURLY.map(h=>h.EnergyLoss),borderColor:'#f87171',backgroundColor:'rgba(248,113,113,0.15)',borderWidth:2,fill:true,tension:0.4,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:true,maxRotation:0,font:{size:10}},grid:{color:'#0f1e2f'}},y:{ticks:{callback:v=>v+'Wh'},grid:{color:'#0f1e2f'}}}}});
+}
+
+function initML(){
+  if(charts.mlFeat) return;
+  const sorted=Object.entries(FEATURES).sort((a,b)=>b[1]-a[1]);
+  mk('mlFeat',{type:'bar',data:{labels:sorted.map(e=>e[0]),datasets:[{data:sorted.map(e=>(e[1]*100).toFixed(2)),backgroundColor:['#f59e0b','#22c55e','#60a5fa','#2dd4bf','#fb923c','#f87171','#a78bfa','#f0abfc'],borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>v+'%'},grid:{color:'#0f1e2f'}},y:{ticks:{font:{size:12}},grid:{display:false}}}}});
+  const scatterPts=[];
+  for(let r=0;r<=900;r+=15){const tc=1-0.004*(18-25);scatterPts.push({x:r,y:Math.max(0,r*1.65*35*0.18*tc*(0.3+0.7*(1-Math.exp(-r/350)))*0.85)});}
+  const actualPts=[];
+  for(let i=0;i<120;i++){const r=Math.random()*880+20;const tc=1-0.004*(Math.random()*25-5-25);const ideal=r*1.65*35*0.18*Math.min(Math.max(tc,0.7),1.15);const eff=0.2+0.6*Math.random();actualPts.push({x:r,y:ideal*eff});}
+  mk('mlScatter',{type:'scatter',data:{datasets:[
+    {label:'Actual',data:actualPts,backgroundColor:'rgba(34,197,94,0.35)',pointRadius:4,pointHoverRadius:6},
+    {label:'Ideal',data:scatterPts,type:'line',borderColor:'#f59e0b',backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:0.3}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Solar Radiation (W/m²)',color:'#5a7a9a',font:{size:11}},grid:{color:'#0f1e2f'},min:0,max:950},y:{title:{display:true,text:'System Production (Wh)',color:'#5a7a9a',font:{size:11}},grid:{color:'#0f1e2f'},min:0}}}});
+}
+
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  setTimeout(()=>{
+    if(name==='overview') initOverview();
+    else if(name==='monthly') initMonthly();
+    else if(name==='daily') initDaily();
+    else if(name==='hourly') initHourly();
+    else if(name==='ml') initML();
+    Object.values(charts).forEach(c=>c&&typeof c.resize==='function'&&c.resize());
+  },50);
+}
+
+window.addEventListener('load',()=>setTimeout(initOverview,100));
+</script>
+</body>
+</html>

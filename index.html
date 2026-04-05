@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentinel Prime — Solar Optimization</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --orange:#ff6b1a;
+  --amber:#f59e0b;
+  --blue:#1e90ff;
+  --steel:#8facc8;
+  --dark:#04080f;
+  --dark2:#080f1a;
+  --metal:#1a2535;
+  --text:#e8f0ff;
+}
+
+html,body{width:100%;min-height:100vh;overflow-x:hidden;}
+
+/* ── CANVAS BG ── */
+#bgCanvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  z-index:0;background:var(--dark);
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 48px;
+  background:linear-gradient(180deg,rgba(4,8,15,0.95) 0%,transparent 100%);
+  border-bottom:1px solid rgba(255,107,26,0.15);
+}
+.nav-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:22px;letter-spacing:3px;color:var(--orange);
+  text-shadow:0 0 20px rgba(255,107,26,0.5);
+}
+.nav-links{display:flex;gap:32px;}
+.nav-links a{
+  font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--steel);text-decoration:none;
+  transition:color 0.2s,text-shadow 0.2s;
+}
+.nav-links a:hover,
+.nav-links a.active{color:var(--orange);text-shadow:0 0 12px rgba(255,107,26,0.6);}
+
+/* ── HERO ── */
+.hero{
+  position:relative;z-index:10;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:80px 24px 40px;
+  text-align:center;
+}
+
+/* ── AUTOBOT SYMBOL ── */
+.autobot-sym{
+  width:80px;height:80px;margin:0 auto 32px;
+  animation:pulse-sym 3s ease-in-out infinite;
+}
+@keyframes pulse-sym{
+  0%,100%{filter:drop-shadow(0 0 8px rgba(255,107,26,0.6));}
+  50%{filter:drop-shadow(0 0 24px rgba(255,107,26,1));}
+}
+
+/* ── TITLE ── */
+.hero-eyebrow{
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;letter-spacing:6px;color:var(--orange);
+  margin-bottom:16px;opacity:0.8;
+  animation:fadeDown 1s ease 0.2s both;
+}
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(72px,14vw,160px);
+  line-height:0.9;letter-spacing:4px;
+  color:var(--text);
+  text-shadow:
+    0 0 40px rgba(255,107,26,0.4),
+    0 0 80px rgba(255,107,26,0.2),
+    4px 4px 0 rgba(255,107,26,0.15);
+  animation:fadeDown 1s ease 0.4s both;
+}
+.hero-title span{color:var(--orange);}
+
+.hero-subtitle{
+  font-family:'Rajdhani',sans-serif;
+  font-size:clamp(13px,2vw,18px);
+  letter-spacing:4px;font-weight:500;
+  color:var(--steel);margin-top:16px;
+  text-transform:uppercase;
+  animation:fadeDown 1s ease 0.6s both;
+}
+
+/* ── DIVIDER ── */
+.divider{
+  display:flex;align-items:center;gap:16px;
+  margin:48px auto;width:min(500px,80%);
+  animation:fadeIn 1s ease 0.8s both;
+}
+.divider-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--orange),transparent);}
+.divider-icon{color:var(--orange);font-size:16px;}
+
+/* ── TEAM SECTION ── */
+.team-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;letter-spacing:5px;color:var(--orange);
+  text-transform:uppercase;margin-bottom:32px;
+  animation:fadeIn 1s ease 1s both;
+}
+.team-grid{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:16px;
+  max-width:700px;margin:0 auto;
+  animation:fadeIn 1s ease 1.2s both;
+}
+.team-card{
+  position:relative;
+  padding:14px 28px;
+  background:rgba(255,107,26,0.05);
+  border:1px solid rgba(255,107,26,0.2);
+  clip-path:polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+  transition:all 0.3s ease;
+  cursor:default;
+}
+.team-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,107,26,0.08),transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.team-card:hover{
+  border-color:rgba(255,107,26,0.6);
+  background:rgba(255,107,26,0.12);
+  transform:translateY(-3px);
+  box-shadow:0 8px 24px rgba(255,107,26,0.15);
+}
+.team-card:hover::before{opacity:1;}
+.team-name{
+  font-family:'Rajdhani',sans-serif;
+  font-size:16px;font-weight:700;
+  letter-spacing:2px;color:var(--text);
+  text-transform:uppercase;
+}
+.team-card:hover .team-name{color:var(--orange);}
+
+/* ── CTA BUTTONS ── */
+.cta-row{
+  display:flex;gap:20px;flex-wrap:wrap;justify-content:center;
+  margin-top:48px;
+  animation:fadeIn 1s ease 1.4s both;
+}
+.btn{
+  font-family:'Rajdhani',sans-serif;font-size:14px;
+  font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  padding:14px 36px;text-decoration:none;
+  transition:all 0.3s ease;position:relative;overflow:hidden;
+  clip-path:polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+}
+.btn-primary{
+  background:var(--orange);color:#04080f;
+}
+.btn-primary:hover{
+  background:#ff8c42;
+  box-shadow:0 0 32px rgba(255,107,26,0.5);
+  transform:translateY(-2px);
+}
+.btn-secondary{
+  background:transparent;color:var(--orange);
+  border:1px solid rgba(255,107,26,0.5);
+}
+.btn-secondary:hover{
+  background:rgba(255,107,26,0.1);
+  border-color:var(--orange);
+  box-shadow:0 0 24px rgba(255,107,26,0.2);
+  transform:translateY(-2px);
+}
+
+/* ── STATS ROW ── */
+.stats-row{
+  display:flex;gap:0;flex-wrap:wrap;justify-content:center;
+  margin-top:64px;
+  border-top:1px solid rgba(255,107,26,0.15);
+  border-bottom:1px solid rgba(255,107,26,0.15);
+  width:min(700px,90%);
+  animation:fadeIn 1s ease 1.6s both;
+}
+.stat-item{
+  flex:1;min-width:120px;padding:24px 16px;text-align:center;
+  border-right:1px solid rgba(255,107,26,0.1);
+}
+.stat-item:last-child{border-right:none;}
+.stat-num{
+  font-family:'Bebas Neue',sans-serif;font-size:36px;
+  color:var(--orange);letter-spacing:2px;
+  text-shadow:0 0 16px rgba(255,107,26,0.4);
+}
+.stat-lbl{
+  font-family:'Rajdhani',sans-serif;font-size:11px;
+  letter-spacing:2px;color:var(--steel);text-transform:uppercase;
+  margin-top:4px;
+}
+
+/* ── SCROLL INDICATOR ── */
+.scroll-hint{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  animation:fadeIn 2s ease 2s both;
+}
+.scroll-hint span{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;letter-spacing:3px;color:var(--steel);opacity:0.6;
+}
+.scroll-arrow{
+  width:1px;height:40px;background:linear-gradient(180deg,var(--orange),transparent);
+  animation:scroll-anim 1.5s ease infinite;
+}
+@keyframes scroll-anim{
+  0%{opacity:0;transform:scaleY(0);transform-origin:top;}
+  50%{opacity:1;transform:scaleY(1);}
+  100%{opacity:0;transform:scaleY(1);transform-origin:bottom;}
+}
+
+/* ── MISSION SECTION ── */
+.mission-section{
+  position:relative;z-index:10;
+  padding:80px 48px;
+  max-width:1100px;margin:0 auto;
+}
+.section-tag{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;letter-spacing:5px;color:var(--orange);
+  text-transform:uppercase;margin-bottom:12px;
+}
+.section-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(36px,6vw,64px);letter-spacing:2px;
+  color:var(--text);margin-bottom:24px;
+}
+.mission-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.mission-card{
+  padding:28px;
+  background:rgba(26,37,53,0.6);
+  border:1px solid rgba(255,107,26,0.12);
+  border-top:2px solid var(--orange);
+  transition:transform 0.3s,border-color 0.3s;
+}
+.mission-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(255,107,26,0.4);
+  box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+.mission-icon{
+  font-size:28px;margin-bottom:16px;
+}
+.mission-card h3{
+  font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;color:var(--orange);
+  margin-bottom:10px;
+}
+.mission-card p{
+  font-family:'Rajdhani',sans-serif;font-size:14px;
+  color:var(--steel);line-height:1.7;
+}
+
+/* ── FOOTER ── */
+footer{
+  position:relative;z-index:10;
+  text-align:center;padding:32px;
+  border-top:1px solid rgba(255,107,26,0.1);
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;color:var(--steel);letter-spacing:2px;opacity:0.5;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeDown{
+  from{opacity:0;transform:translateY(-20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes fadeIn{
+  from{opacity:0;}to{opacity:1;}
+}
+
+/* ── SCANLINE OVERLAY ── */
+.scanlines{
+  position:fixed;top:0;left:0;right:0;bottom:0;z-index:5;
+  pointer-events:none;
+  background:repeating-linear-gradient(
+    0deg,transparent,transparent 2px,
+    rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px
+  );
+}
+
+@media(max-width:768px){
+  nav{padding:12px 20px;}
+  .nav-links{gap:16px;}
+  .mission-grid{grid-template-columns:1fr;}
+  .mission-section{padding:48px 24px;}
+  .stats-row{width:90%;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="scanlines"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⚡ SP</div>
+  <div class="nav-links">
+    <a href="index.html" class="active">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="model.html">Model</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+
+  <!-- Autobot-style SVG symbol -->
+  <svg class="autobot-sym" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="40,4 56,20 72,16 68,32 76,44 60,48 56,64 40,56 24,64 20,48 4,44 12,32 8,16 24,20" fill="none" stroke="#ff6b1a" stroke-width="2"/>
+    <polygon points="40,14 52,26 64,22 60,34 68,42 56,46 52,58 40,52 28,58 24,46 12,42 20,34 16,22 28,26" fill="rgba(255,107,26,0.08)" stroke="rgba(255,107,26,0.4)" stroke-width="1"/>
+    <circle cx="40" cy="36" r="8" fill="rgba(255,107,26,0.15)" stroke="#ff6b1a" stroke-width="1.5"/>
+    <circle cx="40" cy="36" r="3" fill="#ff6b1a"/>
+    <line x1="40" y1="4" x2="40" y2="14" stroke="#ff6b1a" stroke-width="1.5"/>
+    <line x1="40" y1="58" x2="40" y2="68" stroke="#ff6b1a" stroke-width="1"/>
+    <line x1="4" y1="44" x2="12" y2="42" stroke="rgba(255,107,26,0.5)" stroke-width="1"/>
+    <line x1="68" y1="42" x2="76" y2="44" stroke="rgba(255,107,26,0.5)" stroke-width="1"/>
+  </svg>
+
+  <p class="hero-eyebrow">// TEAM SENTINEL PRIME — SOLAR OPTIMIZATION UNIT</p>
+
+  <h1 class="hero-title">SENTINEL<br><span>PRIME</span></h1>
+
+  <p class="hero-subtitle">Grid-Connected Solar Inverter Optimization System</p>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-icon">⚡</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <p class="team-label">// Team Members</p>
+  <div class="team-grid">
+    <div class="team-card"><span class="team-name">Aniket Yadav</span></div>
+    <div class="team-card"><span class="team-name">Ansh Vashist</span></div>
+    <div class="team-card"><span class="team-name">Suraj</span></div>
+    <div class="team-card"><span class="team-name">Ayush</span></div>
+    <div class="team-card"><span class="team-name">Lakshay</span></div>
+  </div>
+
+  <div class="cta-row">
+    <a href="dashboard.html" class="btn btn-primary">View Dashboard</a>
+    <a href="model.html" class="btn btn-secondary">Run Model</a>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-num">8,760</div>
+      <div class="stat-lbl">Hourly Records</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">80.4%</div>
+      <div class="stat-lbl">Model R²</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">44.3%</div>
+      <div class="stat-lbl">Loss Rate</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">4,236</div>
+      <div class="stat-lbl">kWh Lost/yr</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- MISSION -->
+<section class="mission-section">
+  <p class="section-tag">// Our Mission</p>
+  <h2 class="section-title">WHAT WE BUILT</h2>
+  <div class="mission-grid">
+    <div class="mission-card">
+      <div class="mission-icon">📊</div>
+      <h3>Analytics Dashboard</h3>
+      <p>Full-year energy analysis with monthly, daily, and hourly breakdown of actual vs ideal production, energy losses, and inverter efficiency trends.</p>
+    </div>
+    <div class="mission-card">
+      <div class="mission-icon">🤖</div>
+      <h3>ML Optimization</h3>
+      <p>Gradient Boosting model trained on 8,760 hours of real sensor data. Identifies that solar radiation (66%) and time-of-day (20%) drive 86% of predictable production variance.</p>
+    </div>
+    <div class="mission-card">
+      <div class="mission-icon">⚡</div>
+      <h3>Live Prediction</h3>
+      <p>Input current environmental conditions and get an instant prediction of system production, ideal output, expected losses, and inverter efficiency score.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  &copy; 2024 SENTINEL PRIME — SOLAR OPTIMIZATION SYSTEM — ALL RIGHTS RESERVED
+</footer>
+
+<script>
+const canvas = document.getElementById('bgCanvas');
+const ctx    = canvas.getContext('2d');
+
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resize();
+window.addEventListener('resize', resize);
+
+// Particles
+const particles = [];
+for(let i=0;i<80;i++){
+  particles.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    vx:(Math.random()-0.5)*0.3,
+    vy:(Math.random()-0.5)*0.3,
+    r: Math.random()*1.5+0.3,
+    a: Math.random()*0.6+0.1,
+    type: Math.random()>0.7?'orange':'blue',
+  });
+}
+
+// Battle scene lines (energy arcs)
+const arcs = [];
+for(let i=0;i<12;i++){
+  arcs.push({
+    x1:Math.random()*canvas.width,y1:Math.random()*canvas.height,
+    x2:Math.random()*canvas.width,y2:Math.random()*canvas.height,
+    life:0,maxLife:Math.random()*60+40,delay:Math.random()*200,
+    color:Math.random()>0.5?'rgba(255,107,26,':'rgba(30,144,255,'
+  });
+}
+
+// Grid lines
+function drawGrid(){
+  ctx.strokeStyle='rgba(255,107,26,0.04)';
+  ctx.lineWidth=1;
+  const spacing=60;
+  for(let x=0;x<canvas.width;x+=spacing){
+    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();
+  }
+  for(let y=0;y<canvas.height;y+=spacing){
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();
+  }
+}
+
+// Hexagonal background elements
+function drawHexBg(){
+  ctx.strokeStyle='rgba(255,107,26,0.03)';
+  ctx.lineWidth=1;
+  const hex=(cx,cy,r)=>{
+    ctx.beginPath();
+    for(let i=0;i<6;i++){
+      const a=Math.PI/3*i-Math.PI/6;
+      i===0?ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):
+             ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));
+    }
+    ctx.closePath();ctx.stroke();
+  };
+  for(let x=0;x<canvas.width+100;x+=90){
+    for(let y=0;y<canvas.height+100;y+=80){
+      hex(x+(y%160===0?45:0),y,42);
+    }
+  }
+}
+
+let frame=0;
+function draw(){
+  ctx.fillStyle='rgba(4,8,15,0.15)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  if(frame===0){
+    ctx.fillStyle='#04080f';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    drawHexBg();
+  }
+
+  drawGrid();
+
+  // Energy arcs
+  arcs.forEach(a=>{
+    if(frame < a.delay) return;
+    a.life++;
+    if(a.life > a.maxLife){
+      a.life=0;
+      a.x1=Math.random()*canvas.width;a.y1=Math.random()*canvas.height;
+      a.x2=Math.random()*canvas.width;a.y2=Math.random()*canvas.height;
+      a.delay=0;
+    }
+    const progress=a.life/a.maxLife;
+    const alpha=progress<0.3?progress/0.3:progress>0.7?(1-progress)/0.3:1;
+    ctx.strokeStyle=`${a.color}${(alpha*0.3).toFixed(2)})`;
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    const cp1x=(a.x1+a.x2)/2+(Math.random()-0.5)*80;
+    const cp1y=(a.y1+a.y2)/2+(Math.random()-0.5)*80;
+    ctx.moveTo(a.x1,a.y1);
+    ctx.quadraticCurveTo(cp1x,cp1y,
+      a.x1+(a.x2-a.x1)*progress, a.y1+(a.y2-a.y1)*progress);
+    ctx.stroke();
+  });
+
+  // Particles
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;
+    if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.type==='orange'
+      ?`rgba(255,107,26,${p.a})`:`rgba(30,144,255,${p.a*0.5})`;
+    ctx.fill();
+  });
+
+  // Central glow
+  const grd=ctx.createRadialGradient(
+    canvas.width/2,canvas.height/2,0,
+    canvas.width/2,canvas.height/2,Math.min(canvas.width,canvas.height)*0.4
+  );
+  grd.addColorStop(0,'rgba(255,107,26,0.04)');
+  grd.addColorStop(1,'transparent');
+  ctx.fillStyle=grd;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  frame++;
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
